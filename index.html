@@ -3,449 +3,483 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Crypto Clicker Pro</title>
+    <title>SberMod Premium</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg-color: #0b0816;
-            --panel-color: #16122c;
-            --accent-cyan: #00f0ff;
-            --accent-purple: #9d4edd;
+            --sber-green: #00b155;
+            --sber-dark: #09281a;
+            --bg-color: #060708;
+            --card-color: #12161a;
+            --input-bg: #1c2229;
             --text-main: #ffffff;
-            --text-muted: #8b85b1;
+            --text-muted: #798694;
         }
 
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             margin: 0;
             padding: 16px;
             box-sizing: border-box;
             user-select: none;
-            overflow: hidden;
+            overflow-y: auto;
         }
 
-        /* Верхняя панель со статистикой */
-        .stats-panel {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            width: 100%;
-            margin_bottom: 10px;
+        /* Шапка профиля */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
-
-        .stat-box {
-            background: var(--panel-color);
-            border: 1px solid rgba(157, 78, 221, 0.2);
-            border-radius: 12px;
-            padding: 10px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        }
-
-        .stat-label {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-        }
-
-        .stat-value {
-            font-size: 16px;
-            font-weight: bold;
-            color: var(--accent-cyan);
-        }
-
-        /* Главный счетчик баланса */
-        .balance-container {
-            text-align: center;
-            margin: 15px 0;
-        }
-
-        .balance-title {
-            font-size: 14px;
-            color: var(--text-muted);
-            margin-bottom: 5px;
-        }
-
-        .balance-value {
-            font-size: 44px;
-            font-weight: 900;
-            color: #fff;
-            text-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+        .user-info {
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 10px;
         }
-
-        /* Главная кнопка-монета */
-        .coin-area {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-grow: 1;
-            width: 100%;
-        }
-
-        .coin-button {
-            width: 220px;
-            height: 220px;
-            background: radial-gradient(circle, var(--accent-cyan) 0%, var(--accent-purple) 100%);
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--sber-green), #00e676);
             border-radius: 50%;
-            box-shadow: 0 0 40px rgba(157, 78, 221, 0.5), inset 0 0 25px rgba(255,255,255,0.4);
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 90px;
-            cursor: pointer;
-            touch-action: none; /* Отключает зум и скролл при тапах */
-            transition: transform 0.05s ease;
-        }
-
-        .coin-button:active {
-            transform: scale(0.94);
-        }
-
-        /* Индикатор энергии */
-        .energy-section {
-            width: 100%;
-            background: var(--panel-color);
-            border-radius: 14px;
-            padding: 12px;
-            box-sizing: border-box;
-            margin-bottom: 15px;
-            border: 1px solid rgba(0, 240, 255, 0.1);
-        }
-
-        .energy-header {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
-
-        .energy-bar-bg {
-            width: 100%;
-            height: 10px;
-            background: #110d22;
-            border-radius: 5px;
-            overflow: hidden;
-        }
-
-        .energy-bar-fill {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
-            transition: width 0.1s linear;
-        }
-
-        /* Секция апгрейдов (Ветки улучшений) */
-        .upgrades-container {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-height: 200px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-
-        /* Кастомизация скроллбара */
-        .upgrades-container::-webkit-scrollbar {
-            width: 4px;
-        }
-        .upgrades-container::-webkit-scrollbar-thumb {
-            background: var(--accent-purple);
-            border-radius: 2px;
-        }
-
-        .upgrade-card {
-            background: var(--panel-color);
-            border-radius: 12px;
-            padding: 10px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        .upgrade-info {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .upgrade-title {
-            font-size: 13px;
             font-weight: bold;
-            color: #fff;
+            font-size: 18px;
         }
-
-        .upgrade-desc {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .upgrade-btn {
-            background: linear-gradient(135deg, #7000ff, #00f0ff);
-            border: none;
-            color: white;
-            padding: 8px 14px;
-            border-radius: 8px;
+        .badge {
+            background: rgba(0, 177, 85, 0.15);
+            color: #00e676;
+            padding: 4px 10px;
+            border-radius: 20px;
             font-size: 12px;
             font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(0, 240, 255, 0.2);
+            border: 1px solid rgba(0, 177, 85, 0.3);
         }
 
-        .upgrade-btn:disabled {
-            background: #2a2544;
-            color: #5d577e;
-            box-shadow: none;
-            cursor: not-allowed;
+        /* Главная Карта Сбера */
+        .bank-card {
+            background: linear-gradient(135deg, #181d24 0%, var(--sber-dark) 100%);
+            border: 1px solid rgba(0, 177, 85, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
         }
-
-        /* Вылетающий текст +1, +2 */
-        .floating-num {
-            position: absolute;
-            font-size: 26px;
+        .card-logo {
+            font-size: 18px;
             font-weight: 800;
-            color: var(--accent-cyan);
-            pointer-events: none;
-            animation: moveUpFade 0.6s ease-out forwards;
-            text-shadow: 0 0 10px var(--accent-purple);
+            letter-spacing: 0.5px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .card-logo span { color: var(--sber-green); }
+        
+        .balance-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 25px;
+            text-transform: uppercase;
+        }
+        .balance-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-top: 5px;
+            font-feature-settings: "tnum";
         }
 
-        @keyframes moveUpFade {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-80px) scale(0.8); opacity: 0; }
+        /* Виджет Валют */
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        /* Панель Хакер-Начислений */
+        .admin-panel {
+            background: var(--card-color);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 1px dashed #ff3d00;
+        }
+        .admin-title {
+            font-size: 12px;
+            color: #ff3d00;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .admin-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .btn-hack {
+            background: #1c1112;
+            border: 1px solid #ff3d00;
+            color: #ff3d00;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-hack:active { background: #ff3d00; color: #fff; }
+
+        /* Блоки ввода для Переводов и Обмена */
+        .action-card {
+            background: var(--card-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 12px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .input-style {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .input-style:focus {
+            border-color: var(--sber-green);
+        }
+        
+        .select-style {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .btn-main {
+            width: 100%;
+            background: var(--sber-green);
+            border: none;
+            color: white;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        .btn-main:active { opacity: 0.8; }
+
+        /* Всплывающий Чек Перевода */
+        .receipt-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .receipt-card {
+            background: #fff;
+            color: #000;
+            width: 85%;
+            max-width: 320px;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .receipt-overlay.active { opacity: 1; pointer-events: auto; }
+        .receipt-overlay.active .receipt-card { transform: scale(1); }
+        
+        .success-icon {
+            width: 60px; height: 60px;
+            background: #e8f5e9; color: var(--sber-green);
+            border-radius: 50%; display: flex;
+            justify-content: center; align-items: center;
+            font-size: 32px; margin: 0 auto 15px;
         }
     </style>
 </head>
 <body>
 
-    <!-- Верхние статы -->
-    <div class="stats-panel">
-        <div class="stat-box">
-            <div class="stat-label">Прибыль за тап</div>
-            <div class="stat-value" id="tplValue">+1</div>
+    <!-- Шапка приложения -->
+    <div class="header">
+        <div class="user-info">
+            <div class="avatar">👨‍💻</div>
+            <div>
+                <div style="font-weight: bold; font-size: 15px;" id="userName">Разработчик</div>
+                <div style="font-size: 11px; color: var(--text-muted);">Sber ID подключен</div>
+            </div>
         </div>
-        <div class="stat-box">
-            <div class="stat-label">В час пассивно</div>
-            <div class="stat-value" id="pjhValue">0 🪙</div>
+        <div class="badge">MOD MENU ACTIVE</div>
+    </div>
+
+    <!-- Начитерить деньги (Панель мода) -->
+    <div class="admin-panel">
+        <div class="admin-title">⚙️ Меню Начисления (Админ)</div>
+        <div class="admin-btns">
+            <button class="btn-hack" onclick="addMoney(100000)">💵 +100 000 ₽</button>
+            <button class="btn-hack" onclick="addMoney(1000000)">💰 +1 000 000 ₽</button>
         </div>
     </div>
 
-    <!-- Главный Баланс -->
-    <div class="balance-container">
-        <div class="balance-title">Ваш баланс</div>
-        <div class="balance-value">
-            <span id="balanceText">0</span> 🪙
+    <!-- Карта Сбербанка -->
+    <div class="bank-card">
+        <div class="card-logo">СБЕР<span>БАНК</span></div>
+        <div class="balance-label">Текущий баланс</div>
+        <div class="balance-value" id="mainBalance">0.00 ₽</div>
+        <div style="margin-top: 20px; font-size: 12px; color: var(--text-muted); letter-spacing: 1px;">
+            •••• •••• •••• 7777
         </div>
     </div>
 
-    <!-- Монета -->
-    <div class="coin-area" id="coinArea">
-        <div class="coin-button" id="coinBtn">💎</div>
+    <!-- Раздел 1: Переводы -->
+    <div class="section-title">💸 Быстрый перевод</div>
+    <div class="action-card">
+        <div class="input-group">
+            <label>Номер карты или телефона получателя</label>
+            <input type="text" class="input-style" id="transferTarget" placeholder="2202 0000 ... или +7 ...">
+        </div>
+        <div class="input-group">
+            <label>Сумма перевода (₽)</label>
+            <input type="number" class="input-style" id="transferAmount" placeholder="0.00">
+        </div>
+        <button class="btn-main" onclick="makeTransfer()">Перевести без комиссии</button>
     </div>
 
-    <!-- Энергия -->
-    <div class="energy-section">
-        <div class="energy-header">
-            <span>🔋 Энергия</span>
-            <span id="energyText">500/500</span>
+    <!-- Раздел 2: Мультивалютный обмен (30 валют) -->
+    <div class="section-title">
+        <span>💱 Обмен 30 валют</span>
+        <span style="font-size:12px; color:var(--sber-green)" id="currentCryptoBalance">Крипто-кошелек: 0</span>
+    </div>
+    <div class="action-card">
+        <div class="input-group">
+            <label>Продать рубли (₽)</label>
+            <input type="number" class="input-style" id="exchangeAmount" placeholder="Сколько рублей перевести" oninput="calculateExchange()">
         </div>
-        <div class="energy-bar-bg">
-            <div class="energy-bar-fill" id="energyFill"></div>
+        <div class="input-group">
+            <label>Выберите валюту или крипту (Всего 30)</label>
+            <select class="select-style" id="currencySelect" onchange="calculateExchange()">
+                <!-- Традиционные фиатные валюты (15 штук) -->
+                <option value="80" selected>USD — Доллар США</option>
+                <option value="88">EUR — Евро</option>
+                <option value="11">CNY — Китайский Юань</option>
+                <option value="103">GBP — Фунт Стерлингов</option>
+                <option value="53">AED — Дирхам ОАЭ</option>
+                <option value="0.5">JPY — Японская Иена</option>
+                <option value="91">CHF — Швейцарский Франк</option>
+                <option value="58">BYN — Белорусский Рубль</option>
+                <option value="18">KZT — Казахский Тенге</option>
+                <option value="22">TRY — Турецкая Лира</option>
+                <option value="1.1">INR — Индийская Рупия</option>
+                <option value="11.5">HKD — Гонконгский Доллар</option>
+                <option value="4.8">EGP — Египетский Фунт</option>
+                <option value="23">THB — Тайский Бат</option>
+                <option value="2.5">ARS — Аргентинское Песо</option>
+                
+                <!-- Топовые Криптовалюты (15 штук) -->
+                <option value="6000000">BTC — Bitcoin</option>
+                <option value="300000">ETH — Ethereum</option>
+                <option value="15000">SOL — Solana</option>
+                <option value="600">TON — Toncoin</option>
+                <option value="90">USDT — Tether TRC-20</option>
+                <option value="50000">BNB — Binance Coin</option>
+                <option value="50">XRP — Ripple</option>
+                <option value="12000">LINK — Chainlink</option>
+                <option value="8">DOGE — Dogecoin</option>
+                <option value="6000">DOT — Polkadot</option>
+                <option value="3500">AVAX — Avalanche</option>
+                <option value="10">ADA — Cardano</option>
+                <option value="14000">UNI — Uniswap</option>
+                <option value="220000">MKR — Maker</option>
+                <option value="90">USDC — USD Coin</option>
+            </select>
         </div>
+        <div style="font-size: 13px; margin: 10px 0; color: var(--text-muted);">
+            Вы получите: <span id="exchangeResult" style="color: #fff; font-weight: bold;">0.00</span>
+        </div>
+        <button class="btn-main" style="background: linear-gradient(90deg, #12161a, var(--sber-dark)); border: 1px solid var(--sber-green);" onclick="confirmExchange()">
+            Конвертировать мгновенно
+        </button>
     </div>
 
-    <!-- Ветки улучшений (Много веток) -->
-    <div class="upgrades-container">
-        
-        <!-- ВЕТКА 1: Сила клика -->
-        <div class="upgrade-card">
-            <div class="upgrade-info">
-                <span class="upgrade-title">⚡ Инструменты Тапа</span>
-                <span class="upgrade-desc" id="upClickDesc">Уровень 1 | +1 к клику</span>
+    <!-- Всплывающий Чек успеха -->
+    <div class="receipt-overlay" id="receiptOverlay">
+        <div class="receipt-card">
+            <div class="success-icon">✓</div>
+            <h3 style="margin: 0 0 5px 0; font-size: 20px;">Перевод выполнен</h3>
+            <p style="color: var(--sber-green); font-weight: bold; font-size: 24px; margin: 10px 0;" id="recAmount">0 ₽</p>
+            <hr style="border: none; border-top: 1px dashed #ccc; margin: 15px 0;">
+            <div style="font-size: 12px; text-align: left; color: #555; display: flex; flex-direction: column; gap: 8px;">
+                <div><b>Куда:</b> <span id="recTarget">Карта</span></div>
+                <div><b>Статус:</b> Зачислено на счет</div>
+                <div><b>Комиссия:</b> 0.00 ₽</div>
+                <div><b>Банк отправитель:</b> СберМод Премиум</div>
             </div>
-            <button class="upgrade-btn" id="upClickBtn" onclick="buyUpgrade('click')">50 🪙</button>
+            <button class="btn-main" style="margin-top: 20px;" onclick="closeReceipt()">Закрыть чек</button>
         </div>
-
-        <!-- ВЕТКА 2: Пассивные видеокарты (Прибыль в час) -->
-        <div class="upgrade-card">
-            <div class="upgrade-info">
-                <span class="upgrade-title">🖥️ Крипто-Майнер</span>
-                <span class="upgrade-desc" id="upPassiveDesc">Уровень 0 | +4/час пассивно</span>
-            </div>
-            <button class="upgrade-btn" id="upPassiveBtn" onclick="buyUpgrade('passive')">100 🪙</button>
-        </div>
-
-        <!-- ВЕТКА 3: Максимум энергии -->
-        <div class="upgrade-card">
-            <div class="upgrade-info">
-                <span class="upgrade-title">🔋 Литиевый Аккумулятор</span>
-                <span class="upgrade-desc" id="upEnergyDesc">Уровень 1 | +100 к макс. энергии</span>
-            </div>
-            <button class="upgrade-btn" id="upEnergyBtn" onclick="buyUpgrade('energy')">80 🪙</button>
-        </div>
-
-        <!-- ВЕТКА 4: Скорость восстановления -->
-        <div class="upgrade-card">
-            <div class="upgrade-info">
-                <span class="upgrade-title">🔄 Генератор Заряда</span>
-                <span class="upgrade-desc" id="upRegenDesc">Уровень 1 | +1 ед./сек восстановления</span>
-            </div>
-            <button class="upgrade-btn" id="upRegenBtn" onclick="buyUpgrade('regen')">150 🪙</button>
-        </div>
-
     </div>
 
     <script>
-        // Инициализация Telegram WebApp
+        // Интеграция с Telegram WebApp
         const tg = window.Telegram.WebApp;
         if (tg) {
             tg.expand();
-            if (tg.headerColor) tg.setHeaderColor('#0b0816');
-        }
-
-        // Игровые переменные баланса и характеристик
-        let balance = 0;
-        let clickPower = 1;
-        let passiveIncomePerHour = 0;
-        
-        let energy = 500;
-        let maxEnergy = 500;
-        let regenSpeed = 1; // количество энергии в секунду
-
-        // Уровни апгрейдов и их стоимости
-        const upLevels = { click: 1, passive: 0, energy: 1, regen: 1 };
-        const upCosts = { click: 50, passive: 100, energy: 80, regen: 150 };
-
-        // DOM элементы
-        const coinBtn = document.getElementById('coinBtn');
-        const coinArea = document.getElementById('coinArea');
-        const balanceText = document.getElementById('balanceText');
-        const energyText = document.getElementById('energyText');
-        const energyFill = document.getElementById('energyFill');
-        const tplValue = document.getElementById('tplValue');
-        const pjhValue = document.getElementById('pjhValue');
-
-        // ИСПОЛЬЗУЕМ КРОСС-ПЛАТФОРМЕННЫЙ POINTERDOWN (Работает везде: мышка, тачскрин, телеграм-боты)
-        coinBtn.addEventListener('pointerdown', (e) => {
-            e.preventDefault(); // Запрещаем стандартные жесты браузера
-            
-            if (energy >= clickPower) {
-                balance += clickPower;
-                energy -= clickPower;
-                
-                updateUI();
-                showFloatingNumber(e.clientX, e.clientY, clickPower);
-                
-                // Легкая вибрация смартфона при клике через ТГ
-                if (tg && tg.HapticFeedback) {
-                    tg.HapticFeedback.impactOccurred('light');
-                }
-            }
-        });
-
-        // Функция покупки улучшений
-        function buyUpgrade(type) {
-            const cost = upCosts[type];
-            if (balance >= cost) {
-                balance -= cost;
-                upLevels[type] += 1;
-                
-                // Логика каждого отдельного апгрейда
-                if (type === 'click') {
-                    clickPower += 1;
-                    upCosts.click = Math.round(cost * 1.6);
-                    document.getElementById('upClickDesc').innerText = `Уровень ${upLevels.click} | +${clickPower} к клику`;
-                    document.getElementById('upClickBtn').innerText = `${upCosts.click} 🪙`;
-                } 
-                else if (type === 'passive') {
-                    passiveIncomePerHour += 4;
-                    upCosts.passive = Math.round(cost * 1.5);
-                    document.getElementById('upPassiveDesc').innerText = `Уровень ${upLevels.passive} | +${passiveIncomePerHour + 4}/час пассивно`;
-                    document.getElementById('upPassiveBtn').innerText = `${upCosts.passive} 🪙`;
-                } 
-                else if (type === 'energy') {
-                    maxEnergy += 100;
-                    energy += 100; // сразу восполняем добавленный кусок
-                    upCosts.energy = Math.round(cost * 1.4);
-                    document.getElementById('upEnergyDesc').innerText = `Уровень ${upLevels.energy} | +100 к макс. энергии`;
-                    document.getElementById('upEnergyBtn').innerText = `${upCosts.energy} 🪙`;
-                } 
-                else if (type === 'regen') {
-                    regenSpeed += 1;
-                    upCosts.regen = Math.round(cost * 1.7);
-                    document.getElementById('upRegenDesc').innerText = `Уровень ${upLevels.regen} | +${regenSpeed} ед./сек восстановления`;
-                    document.getElementById('upRegenBtn').innerText = `${upCosts.regen} 🪙`;
-                }
-
-                updateUI();
+            if (tg.headerColor) tg.setHeaderColor('#060708');
+            // Подтягиваем реальное имя пользователя из Telegram
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                document.getElementById('userName').innerText = tg.initDataUnsafe.user.first_name;
             }
         }
 
-        // Обновление интерфейса
+        // Основной баланс в рублях
+        let rubBalance = 50000; // стартовый капитал
+        let cryptoWallet = {}; // виртуальное хранилище купленной крипты и валюты
+
+        const mainBalanceEl = document.getElementById('mainBalance');
+        const currencySelect = document.getElementById('currencySelect');
+        const exchangeAmountInput = document.getElementById('exchangeAmount');
+        const exchangeResultEl = document.getElementById('exchangeResult');
+        const cryptoBalanceEl = document.getElementById('currentCryptoBalance');
+
+        // Красивое форматирование чисел с пробелами (1 000 000)
+        function formatMoney(num) {
+            return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
         function updateUI() {
-            balanceText.innerText = Math.floor(balance);
-            energyText.innerText = `${energy}/${maxEnergy}`;
-            energyFill.style.width = `${(energy / maxEnergy) * 100}%`;
-            tplValue.innerText = `+${clickPower}`;
-            pjhValue.innerText = `${passiveIncomePerHour} 🪙`;
-
-            // Проверяем доступность кнопок улучшений по деньгам
-            document.getElementById('upClickBtn').disabled = balance < upCosts.click;
-            document.getElementById('upPassiveBtn').disabled = balance < upCosts.passive;
-            document.getElementById('upEnergyBtn').disabled = balance < upCosts.energy;
-            document.getElementById('upRegenBtn').disabled = balance < upCosts.regen;
+            mainBalanceEl.innerText = formatMoney(rubBalance) + ' ₽';
+            
+            // Вывод купленных коинов/валют на экран
+            let walletStatus = [];
+            for (let code in cryptoWallet) {
+                if (cryptoWallet[code] > 0) {
+                    walletStatus.push(`${cryptoWallet[code].toFixed(4)} ${code}`);
+                }
+            }
+            cryptoBalanceEl.innerText = walletStatus.length > 0 ? "Активы: " + walletStatus.join(' | ') : "Активы: 0";
         }
 
-        // Эффект всплывающих цифр под пальцем
-        function showFloatingNumber(clientX, clientY, value) {
-            const rect = coinArea.getBoundingClientRect();
-            const num = document.createElement('div');
-            num.className = 'floating-num';
-            num.innerText = `+${value}`;
-            
-            // Если координаты не определились (автокликеры или баги), ставим по центру
-            const x = clientX ? (clientX - rect.left) : (rect.width / 2);
-            const y = clientY ? (clientY - rect.top) : (rect.height / 2);
-            
-            num.style.left = `${x - 10}px`;
-            num.style.top = `${y - 25}px`;
-            
-            coinArea.appendChild(num);
-            setTimeout(() => num.remove(), 600);
+        // Админ-кнопки начисления денег
+        function addMoney(amount) {
+            rubBalance += amount;
+            updateUI();
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         }
 
-        // Таймер 1: Ежесекундное восстановление энергии
-        setInterval(() => {
-            if (energy < maxEnergy) {
-                energy = Math.min(maxEnergy, energy + regenSpeed);
-                updateUI();
-            }
-        }, 1000);
+        // Логика перевода средств
+         Lah
+        function makeTransfer() {
+            const target = document.getElementById('transferTarget').value.trim();
+            const amount = parseFloat(document.getElementById('transferAmount').value);
 
-        // Таймер 2: Начисление пассивного дохода (Каждую секунду капает доля от часового дохода)
-        setInterval(() => {
-            if (passiveIncomePerHour > 0) {
-                const incomePerSecond = passiveIncomePerHour / 3600;
-                balance += incomePerSecond;
-                updateUI();
+            if (!target) {
+                alert("Введите номер карты или телефон получателя!");
+                return;
             }
-        }, 1000);
+            if (isNaN(amount) || amount <= 0) {
+                alert("Укажите правильную сумму перевода!");
+                return;
+            }
+            if (amount > rubBalance) {
+                alert("Недостаточно средств на балансе карты!");
+                return;
+            }
 
-        // Первый запуск UI
+            // Списываем баланс
+            rubBalance -= amount;
+            updateUI();
+
+            // Заполняем и показываем чек успеха
+            document.getElementById('recAmount').innerText = formatMoney(amount) + ' ₽';
+            document.getElementById('recTarget').innerText = target;
+            document.getElementById('receiptOverlay').classList.add('active');
+
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        }
+
+        function closeReceipt() {
+            document.getElementById('receiptOverlay').classList.remove('active');
+            document.getElementById('transferAmount').value = '';
+            document.getElementById('transferTarget').value = '';
+        }
+
+        // Логика расчета обмена валют
+        function calculateExchange() {
+            const rubAmount = parseFloat(exchangeAmountInput.value);
+            const rate = parseFloat(currencySelect.value);
+            
+            if (isNaN(rubAmount) || rubAmount <= 0) {
+                exchangeResultEl.innerText = "0.00";
+                return;
+            }
+
+            const result = rubAmount / rate;
+            const selectedText = currencySelect.options[currencySelect.selectedIndex].text.split(' — ')[0];
+            exchangeResultEl.innerText = `${result.toFixed(4)} ${selectedText}`;
+        }
+
+        // Подтверждение мгновенного обмена
+        function confirmExchange() {
+            const rubAmount = parseFloat(exchangeAmountInput.value);
+            const rate = parseFloat(currencySelect.value);
+            const selectedText = currencySelect.options[currencySelect.selectedIndex].text.split(' — ')[0];
+
+            if (isNaN(rubAmount) || rubAmount <= 0) {
+                alert("Введите сумму для обмена!");
+                return;
+            }
+            if (rubAmount > rubBalance) {
+                alert("Недостаточно рублей для конвертации!");
+                return;
+            }
+
+            const receiveValue = rubAmount / rate;
+            
+            // Производим обмен
+            rubBalance -= rubAmount;
+            cryptoWallet[selectedText] = (cryptoWallet[selectedText] || 0) + receiveValue;
+            
+            exchangeAmountInput.value = '';
+            exchangeResultEl.innerText = "0.00";
+            
+            updateUI();
+            alert(`Успешный обмен! Вы приобрели ${receiveValue.toFixed(4)} ${selectedText}`);
+            
+            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
+        }
+
+        // Запуск UI при загрузке
         updateUI();
     </script>
 </body>
