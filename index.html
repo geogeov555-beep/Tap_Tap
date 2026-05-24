@@ -3,186 +3,450 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Neon Clicker</title>
+    <title>Crypto Clicker Pro</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        :root {
+            --bg-color: #0b0816;
+            --panel-color: #16122c;
+            --accent-cyan: #00f0ff;
+            --accent-purple: #9d4edd;
+            --text-main: #ffffff;
+            --text-muted: #8b85b1;
+        }
+
         body {
-            background: #0f0c1b;
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
             height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: 16px;
             box-sizing: border-box;
             user-select: none;
             overflow: hidden;
         }
-        .header {
+
+        /* Верхняя панель со статистикой */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin_bottom: 10px;
+        }
+
+        .stat-box {
+            background: var(--panel-color);
+            border: 1px solid rgba(157, 78, 221, 0.2);
+            border-radius: 12px;
+            padding: 10px;
             text-align: center;
-            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
         }
-        .score-container {
-            font-size: 42px;
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 16px;
             font-weight: bold;
-            text-shadow: 0 0 15px #00f0ff;
+            color: var(--accent-cyan);
         }
-        .coin-container {
+
+        /* Главный счетчик баланса */
+        .balance-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .balance-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .balance-value {
+            font-size: 44px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Главная кнопка-монета */
+        .coin-area {
             position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
             flex-grow: 1;
+            width: 100%;
         }
-        .coin {
-            width: 200px;
-            height: 200px;
-            background: linear-gradient(145deg, #00f0ff, #7000ff);
+
+        .coin-button {
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, var(--accent-cyan) 0%, var(--accent-purple) 100%);
             border-radius: 50%;
-            box-shadow: 0 0 30px #7000ff, inset 0 0 20px rgba(255,255,255,0.5);
-            cursor: pointer;
-            transition: transform 0.05s ease;
+            box-shadow: 0 0 40px rgba(157, 78, 221, 0.5), inset 0 0 25px rgba(255,255,255,0.4);
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 80px;
+            font-size: 90px;
+            cursor: pointer;
+            touch-action: none; /* Отключает зум и скролл при тапах */
+            transition: transform 0.05s ease;
         }
-        .coin:active {
-            transform: scale(0.95);
+
+        .coin-button:active {
+            transform: scale(0.94);
         }
-        .energy-container {
+
+        /* Индикатор энергии */
+        .energy-section {
             width: 100%;
-            max-width: 300px;
-            margin-bottom: 30px;
+            background: var(--panel-color);
+            border-radius: 14px;
+            padding: 12px;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+            border: 1px solid rgba(0, 240, 255, 0.1);
         }
-        .energy-text {
+
+        .energy-header {
             display: flex;
             justify-content: space-between;
-            font-size: 16px;
-            margin-bottom: 5px;
-            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 6px;
+            font-weight: 500;
         }
-        .energy-bar {
+
+        .energy-bar-bg {
             width: 100%;
-            height: 12px;
-            background: #221a36;
-            border-radius: 6px;
+            height: 10px;
+            background: #110d22;
+            border-radius: 5px;
             overflow: hidden;
-            border: 1px solid #7000ff;
         }
-        .energy-fill {
+
+        .energy-bar-fill {
             height: 100%;
             width: 100%;
-            background: linear-gradient(90deg, #7000ff, #00f0ff);
-            transition: width 0.1s ease;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+            transition: width 0.1s linear;
         }
-        .floating-text {
-            position: absolute;
-            font-size: 28px;
+
+        /* Секция апгрейдов (Ветки улучшений) */
+        .upgrades-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        /* Кастомизация скроллбара */
+        .upgrades-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        .upgrades-container::-webkit-scrollbar-thumb {
+            background: var(--accent-purple);
+            border-radius: 2px;
+        }
+
+        .upgrade-card {
+            background: var(--panel-color);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .upgrade-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .upgrade-title {
+            font-size: 13px;
             font-weight: bold;
-            color: #00f0ff;
-            pointer-events: none;
-            animation: floatUp 0.6s ease-out forwards;
-            text-shadow: 0 0 8px #7000ff;
+            color: #fff;
         }
-        @keyframes floatUp {
+
+        .upgrade-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(135deg, #7000ff, #00f0ff);
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 240, 255, 0.2);
+        }
+
+        .upgrade-btn:disabled {
+            background: #2a2544;
+            color: #5d577e;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Вылетающий текст +1, +2 */
+        .floating-num {
+            position: absolute;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            pointer-events: none;
+            animation: moveUpFade 0.6s ease-out forwards;
+            text-shadow: 0 0 10px var(--accent-purple);
+        }
+
+        @keyframes moveUpFade {
             0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-100px) scale(0.8); opacity: 0; }
+            100% { transform: translateY(-80px) scale(0.8); opacity: 0; }
         }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="score-container" id="score">0</div>
+    <!-- Верхние статы -->
+    <div class="stats-panel">
+        <div class="stat-box">
+            <div class="stat-label">Прибыль за тап</div>
+            <div class="stat-value" id="tplValue">+1</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">В час пассивно</div>
+            <div class="stat-value" id="pjhValue">0 🪙</div>
+        </div>
     </div>
 
-    <div class="coin-container">
-        <div class="coin" id="clickBtn">⚡</div>
+    <!-- Главный Баланс -->
+    <div class="balance-container">
+        <div class="balance-title">Ваш баланс</div>
+        <div class="balance-value">
+            <span id="balanceText">0</span> 🪙
+        </div>
     </div>
 
-    <div class="energy-container">
-        <div class="energy-text">
-            <span>Энергия</span>
-            <span id="energyText">1000/1000</span>
+    <!-- Монета -->
+    <div class="coin-area" id="coinArea">
+        <div class="coin-button" id="coinBtn">💎</div>
+    </div>
+
+    <!-- Энергия -->
+    <div class="energy-section">
+        <div class="energy-header">
+            <span>🔋 Энергия</span>
+            <span id="energyText">500/500</span>
         </div>
-        <div class="energy-bar">
-            <div class="energy-fill" id="energyFill"></div>
+        <div class="energy-bar-bg">
+            <div class="energy-bar-fill" id="energyFill"></div>
         </div>
+    </div>
+
+    <!-- Ветки улучшений (Много веток) -->
+    <div class="upgrades-container">
+        
+        <!-- ВЕТКА 1: Сила клика -->
+        <div class="upgrade-card">
+            <div class="upgrade-info">
+                <span class="upgrade-title">⚡ Инструменты Тапа</span>
+                <span class="upgrade-desc" id="upClickDesc">Уровень 1 | +1 к клику</span>
+            </div>
+            <button class="upgrade-btn" id="upClickBtn" onclick="buyUpgrade('click')">50 🪙</button>
+        </div>
+
+        <!-- ВЕТКА 2: Пассивные видеокарты (Прибыль в час) -->
+        <div class="upgrade-card">
+            <div class="upgrade-info">
+                <span class="upgrade-title">🖥️ Крипто-Майнер</span>
+                <span class="upgrade-desc" id="upPassiveDesc">Уровень 0 | +4/час пассивно</span>
+            </div>
+            <button class="upgrade-btn" id="upPassiveBtn" onclick="buyUpgrade('passive')">100 🪙</button>
+        </div>
+
+        <!-- ВЕТКА 3: Максимум энергии -->
+        <div class="upgrade-card">
+            <div class="upgrade-info">
+                <span class="upgrade-title">🔋 Литиевый Аккумулятор</span>
+                <span class="upgrade-desc" id="upEnergyDesc">Уровень 1 | +100 к макс. энергии</span>
+            </div>
+            <button class="upgrade-btn" id="upEnergyBtn" onclick="buyUpgrade('energy')">80 🪙</button>
+        </div>
+
+        <!-- ВЕТКА 4: Скорость восстановления -->
+        <div class="upgrade-card">
+            <div class="upgrade-info">
+                <span class="upgrade-title">🔄 Генератор Заряда</span>
+                <span class="upgrade-desc" id="upRegenDesc">Уровень 1 | +1 ед./сек восстановления</span>
+            </div>
+            <button class="upgrade-btn" id="upRegenBtn" onclick="buyUpgrade('regen')">150 🪙</button>
+        </div>
+
     </div>
 
     <script>
-        // Инициализируем Telegram WebApp API
+        // Инициализация Telegram WebApp
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Разворачиваем на весь экран телефона
+        if (tg) {
+            tg.expand();
+            if (tg.headerColor) tg.setHeaderColor('#0b0816');
+        }
 
-        let score = 0;
-        let energy = 1000;
-        const maxEnergy = 1000;
+        // Игровые переменные баланса и характеристик
+        let balance = 0;
+        let clickPower = 1;
+        let passiveIncomePerHour = 0;
+        
+        let energy = 500;
+        let maxEnergy = 500;
+        let regenSpeed = 1; // количество энергии в секунду
 
-        const scoreEl = document.getElementById('score');
-        const clickBtn = document.getElementById('clickBtn');
-        const energyTextEl = document.getElementById('energyText');
-        const energyFillEl = document.getElementById('energyFill');
-        const container = document.querySelector('.coin-container');
+        // Уровни апгрейдов и их стоимости
+        const upLevels = { click: 1, passive: 0, energy: 1, regen: 1 };
+        const upCosts = { click: 50, passive: 100, energy: 80, regen: 150 };
 
-        // Логика клика
-        clickBtn.addEventListener('touchstart', (e) => {
-            // Разрешаем мультитач (нажатие несколькими пальцами)
-            for (let i = 0; i < e.touches.length; i++) {
-                if (energy > 0) {
-                    score += 1;
-                    energy -= 1;
-                    updateUI();
-                    createFloatingText(e.touches[i].clientX, e.touches[i].clientY);
-                    
-                    // Вибрация на телефоне (если поддерживается Telegram)
-                    if (tg.HapticFeedback) {
-                        tg.HapticFeedback.impactOccurred('light');
-                    }
+        // DOM элементы
+        const coinBtn = document.getElementById('coinBtn');
+        const coinArea = document.getElementById('coinArea');
+        const balanceText = document.getElementById('balanceText');
+        const energyText = document.getElementById('energyText');
+        const energyFill = document.getElementById('energyFill');
+        const tplValue = document.getElementById('tplValue');
+        const pjhValue = document.getElementById('pjhValue');
+
+        // ИСПОЛЬЗУЕМ КРОСС-ПЛАТФОРМЕННЫЙ POINTERDOWN (Работает везде: мышка, тачскрин, телеграм-боты)
+        coinBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault(); // Запрещаем стандартные жесты браузера
+            
+            if (energy >= clickPower) {
+                balance += clickPower;
+                energy -= clickPower;
+                
+                updateUI();
+                showFloatingNumber(e.clientX, e.clientY, clickPower);
+                
+                // Легкая вибрация смартфона при клике через ТГ
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('light');
                 }
             }
         });
 
-        // Альтернативный клик для мышки на ПК
-        clickBtn.addEventListener('mousedown', (e) => {
-            if (e.pointerType !== 'touch' && energy > 0) {
-                score += 1;
-                energy -= 1;
+        // Функция покупки улучшений
+        function buyUpgrade(type) {
+            const cost = upCosts[type];
+            if (balance >= cost) {
+                balance -= cost;
+                upLevels[type] += 1;
+                
+                // Логика каждого отдельного апгрейда
+                if (type === 'click') {
+                    clickPower += 1;
+                    upCosts.click = Math.round(cost * 1.6);
+                    document.getElementById('upClickDesc').innerText = `Уровень ${upLevels.click} | +${clickPower} к клику`;
+                    document.getElementById('upClickBtn').innerText = `${upCosts.click} 🪙`;
+                } 
+                else if (type === 'passive') {
+                    passiveIncomePerHour += 4;
+                    upCosts.passive = Math.round(cost * 1.5);
+                    document.getElementById('upPassiveDesc').innerText = `Уровень ${upLevels.passive} | +${passiveIncomePerHour + 4}/час пассивно`;
+                    document.getElementById('upPassiveBtn').innerText = `${upCosts.passive} 🪙`;
+                } 
+                else if (type === 'energy') {
+                    maxEnergy += 100;
+                    energy += 100; // сразу восполняем добавленный кусок
+                    upCosts.energy = Math.round(cost * 1.4);
+                    document.getElementById('upEnergyDesc').innerText = `Уровень ${upLevels.energy} | +100 к макс. энергии`;
+                    document.getElementById('upEnergyBtn').innerText = `${upCosts.energy} 🪙`;
+                } 
+                else if (type === 'regen') {
+                    regenSpeed += 1;
+                    upCosts.regen = Math.round(cost * 1.7);
+                    document.getElementById('upRegenDesc').innerText = `Уровень ${upLevels.regen} | +${regenSpeed} ед./сек восстановления`;
+                    document.getElementById('upRegenBtn').innerText = `${upCosts.regen} 🪙`;
+                }
+
                 updateUI();
-                createFloatingText(e.clientX, e.clientY);
             }
-        });
+        }
 
+        // Обновление интерфейса
         function updateUI() {
-            scoreEl.innerText = score;
-            energyTextEl.innerText = `${energy}/${maxEnergy}`;
-            energyFillEl.style.width = `${(energy / maxEnergy) * 100}%`;
+            balanceText.innerText = Math.floor(balance);
+            energyText.innerText = `${energy}/${maxEnergy}`;
+            energyFill.style.width = `${(energy / maxEnergy) * 100}%`;
+            tplValue.innerText = `+${clickPower}`;
+            pjhValue.innerText = `${passiveIncomePerHour} 🪙`;
+
+            // Проверяем доступность кнопок улучшений по деньгам
+            document.getElementById('upClickBtn').disabled = balance < upCosts.click;
+            document.getElementById('upPassiveBtn').disabled = balance < upCosts.passive;
+            document.getElementById('upEnergyBtn').disabled = balance < upCosts.energy;
+            document.getElementById('upRegenBtn').disabled = balance < upCosts.regen;
         }
 
-        // Анимация вылетающих цифр +1
-        function createFloatingText(x, y) {
-            const rect = container.getBoundingClientRect();
-            const text = document.createElement('div');
-            text.className = 'floating-text';
-            text.innerText = '+1';
-            text.style.left = `${x - rect.left - 15}px`;
-            text.style.top = `${y - rect.top - 20}px`;
+        // Эффект всплывающих цифр под пальцем
+        function showFloatingNumber(clientX, clientY, value) {
+            const rect = coinArea.getBoundingClientRect();
+            const num = document.createElement('div');
+            num.className = 'floating-num';
+            num.innerText = `+${value}`;
             
-            container.appendChild(text);
-            setTimeout(() => text.remove(), 600);
+            // Если координаты не определились (автокликеры или баги), ставим по центру
+            const x = clientX ? (clientX - rect.left) : (rect.width / 2);
+            const y = clientY ? (clientY - rect.top) : (rect.height / 2);
+            
+            num.style.left = `${x - 10}px`;
+            num.style.top = `${y - 25}px`;
+            
+            coinArea.appendChild(num);
+            setTimeout(() => num.remove(), 600);
         }
 
-        // Регенерация энергии: +3 единицы каждую секунду
+        // Таймер 1: Ежесекундное восстановление энергии
         setInterval(() => {
             if (energy < maxEnergy) {
-                energy = Math.min(maxEnergy, energy + 3);
+                energy = Math.min(maxEnergy, energy + regenSpeed);
                 updateUI();
             }
         }, 1000);
+
+        // Таймер 2: Начисление пассивного дохода (Каждую секунду капает доля от часового дохода)
+        setInterval(() => {
+            if (passiveIncomePerHour > 0) {
+                const incomePerSecond = passiveIncomePerHour / 3600;
+                balance += incomePerSecond;
+                updateUI();
+            }
+        }, 1000);
+
+        // Первый запуск UI
+        updateUI();
     </script>
 </body>
 </html>
